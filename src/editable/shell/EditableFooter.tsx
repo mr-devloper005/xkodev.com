@@ -1,10 +1,17 @@
 'use client'
 
 import Link from 'next/link'
+import type { ReactNode } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { SITE_CONFIG } from '@/lib/site-config'
 import { globalContent } from '@/editable/content/global.content'
 import { useEditableLocalAuthSession } from '@/editable/components/EditableLocalAuthForms'
+
+const displayLabel = (key: string, fallback: string) => {
+  if (key === 'listing') return 'Local Directory'
+  if (key === 'pdf') return 'Reference Library'
+  return fallback
+}
 
 export function EditableFooter() {
   const taskLinks = SITE_CONFIG.tasks.filter((task) => task.enabled)
@@ -12,47 +19,89 @@ export function EditableFooter() {
   const { session, logout } = useEditableLocalAuthSession()
 
   return (
-    <footer className="border-t border-[var(--editable-border)] bg-[var(--editable-footer-bg)] text-[var(--editable-footer-text)]">
-      <div className="h-[2px] bg-[linear-gradient(90deg,transparent_0%,var(--slot4-accent)_50%,transparent_100%)]" />
-      <div className="mx-auto grid max-w-[var(--editable-container)] gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.2fr_1fr_1fr] lg:px-8">
-        <div>
-          <Link href="/" className="inline-flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center border border-[var(--slot4-accent)]/40 bg-[var(--slot4-surface-bg)]">
-              <img src="/favicon.png?v=20260413" alt={SITE_CONFIG.name} className="h-8 w-8 object-contain" />
-            </span>
-            <span className="editable-display text-xl font-semibold tracking-[0.01em]">{SITE_CONFIG.name}</span>
-          </Link>
-          <p className="mt-4 max-w-md text-sm leading-7 text-[var(--slot4-muted-text)]">{globalContent.footer?.description || SITE_CONFIG.description}</p>
+    <footer className="bg-[var(--editable-footer-bg)] text-[var(--editable-footer-text)]">
+      <div className="mx-auto max-w-[var(--editable-container)] px-[18px] py-12 sm:px-6 lg:py-16">
+        <div className="grid gap-10 border-b border-white/15 pb-12 lg:grid-cols-[1.25fr_.8fr] lg:items-end">
+          <div>
+            <p className="editable-label text-[10px] font-semibold uppercase tracking-[0.05em] text-white/60">join the community</p>
+            <h2 className="editable-display mt-3 max-w-4xl text-[2.4rem] leading-[.98] sm:text-[4.8rem]">
+              Save local finds and publish useful reference material.
+            </h2>
+          </div>
+          <div className="lg:justify-self-end">
+            <Link href="/signup" className="inline-flex items-center gap-2 rounded-full border border-white/70 px-9 py-2.5 text-sm font-semibold transition duration-200 hover:bg-white hover:text-[var(--slot4-dark-bg)]">
+              Get started <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
 
-        <div>
-          <h3 className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[var(--slot4-accent)]">Explore</h3>
-          <div className="mt-4 grid gap-2">
+        <div className="grid gap-10 py-12 lg:grid-cols-[1.5fr_.8fr_.8fr_.8fr]">
+          <div>
+            <Link href="/" className="editable-display text-3xl leading-none">{SITE_CONFIG.name}</Link>
+            <p className="mt-5 max-w-sm text-sm leading-7 text-white/68">
+              {globalContent.footer?.description || 'A local discovery platform for trusted records, useful guides, and community reference material.'}
+            </p>
+           
+          </div>
+
+          <FooterColumn title="Discovery">
             {taskLinks.map((task) => (
-              <Link key={task.key} href={task.route} className="inline-flex items-center gap-2 text-sm font-medium text-[var(--slot4-muted-text)] transition hover:text-[var(--slot4-page-text)]">
-                {task.label} <ArrowUpRight className="h-3.5 w-3.5" />
+              <Link key={task.key} href={task.route} className="footer-link">
+                {displayLabel(task.key, task.label)}
               </Link>
             ))}
-          </div>
+          </FooterColumn>
+
+          <FooterColumn title="Resources">
+            <Link href="/about" className="footer-link">About</Link>
+            <Link href="/search" className="footer-link">Search</Link>
+            <Link href="/contact" className="footer-link">Contact</Link>
+          </FooterColumn>
+
+          <FooterColumn title="Account">
+            {session ? (
+              <>
+                <Link href="/create" className="footer-link">Submit</Link>
+                <button type="button" onClick={logout} className="footer-link text-left">Logout</button>
+              </>
+            ) : (
+              <>
+                <Link href="/login" className="footer-link">Sign in</Link>
+                <Link href="/signup" className="footer-link">Get started</Link>
+              </>
+            )}
+          </FooterColumn>
         </div>
 
-        <div>
-          <h3 className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[var(--slot4-accent)]">Site</h3>
-          <div className="mt-4 grid gap-2">
-            {[
-              ['About', '/about'],
-              ['Contact', '/contact'],
-              ...(session ? [['Create', '/create']] : [['Login', '/login'], ['Sign up', '/signup']]),
-            ].map(([label, href]) => (
-              <Link key={href} href={href} className="text-sm font-medium text-[var(--slot4-muted-text)] transition hover:text-[var(--slot4-page-text)]">{label}</Link>
-            ))}
-            {session ? <button type="button" onClick={logout} className="text-left text-sm font-medium text-[var(--slot4-muted-text)] transition hover:text-[var(--slot4-page-text)]">Logout</button> : null}
+        <div className="flex flex-col gap-5 border-t border-white/15 pt-7 text-xs text-white/55 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {year} {SITE_CONFIG.name}. All rights reserved.</p>
+          <div className="flex gap-5">
+            <Link href="/about" className="transition hover:text-white">Information</Link>
+            <Link href="/contact" className="transition hover:text-white">Contact</Link>
           </div>
         </div>
       </div>
-      <div className="border-t border-[var(--editable-border)] px-4 py-5 text-center text-xs font-medium tracking-[0.12em] text-[var(--slot4-muted-text)]">
-        © {year} {SITE_CONFIG.name}. All rights reserved.
-      </div>
+      <style jsx>{`
+        .footer-link {
+          display: inline-flex;
+          color: rgba(245, 246, 245, .68);
+          font-size: .875rem;
+          line-height: 1.4;
+          transition: color .2s var(--ease-premium), opacity .2s var(--ease-premium);
+        }
+        .footer-link:hover {
+          color: rgb(245, 246, 245);
+        }
+      `}</style>
     </footer>
+  )
+}
+
+function FooterColumn({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div>
+      <h3 className="editable-label text-[10px] font-semibold uppercase tracking-[0.05em] text-white/45">{title}</h3>
+      <div className="mt-5 grid gap-3">{children}</div>
+    </div>
   )
 }
